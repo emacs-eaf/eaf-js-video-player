@@ -1,12 +1,14 @@
-import Vue from 'vue'
-import App from './App.vue'
+import videojs from 'video.js'
+import 'video.js/dist/video-js.css'
+import { createControls } from './controls.js'
 
-import VueVideoPlayer from 'vue-video-player'
+const player = videojs('player', {
+  controls: true,
+  autoplay: true,
+  muted: false,
+  fill: true,
+  playbackRates: [0.5, 0.7, 1, 1.5, 2, 3],
+})
 
-Vue.use(VueVideoPlayer)
-
-Vue.config.productionTip = false
-
-new Vue({
-  render: h => h(App),
-}).$mount('#app')
+// EAF invokes these functions by name from Python and Emacs.
+Object.assign(window, createControls(player))

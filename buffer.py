@@ -19,28 +19,32 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from core.utils import PostGui
+import json
+from pathlib import Path
+
 from core.webengine import BrowserBuffer
-from PyQt6.QtCore import QTimer
 
 
 class AppBuffer(BrowserBuffer):
     def __init__(self, buffer_id, url, arguments):
         BrowserBuffer.__init__(self, buffer_id, url, arguments, False)
 
-        self.buffer_widget.loadFinished.connect(lambda _: self.init_path())
+        self.position = None
+        self.loaded = False
         self.load_index_html(__file__)
 
-    @PostGui()
-    def init_path(self):
-        self.buffer_widget.eval_js("init(\"{}\");".format(self.url))
+    def init_app(self):
+        path = Path(self.url)
+        source = path.as_uri() if path.is_absolute() else self.url
+        self.buffer_widget.eval_js(f"init({json.dumps(source)});")
+        self.loaded = True
+        if self.position is not None:
+            self.restore_session_data(self.position)
 
     def save_session_data(self):
         return str(self.buffer_widget.execute_js("getCurrentTime();"))
 
     def restore_session_data(self, session_data):
         self.position = session_data
-        QTimer.singleShot(600, self.restore_seek_position)
-
-    def restore_seek_position(self):
-        self.buffer_widget.eval_js("setCurrentTime('{}');".format(self.position))
+        if self.loaded:
+            self.buffer_widget.eval_js(f"setCurrentTime({json.dumps(session_data)});")

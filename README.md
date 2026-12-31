@@ -10,6 +10,17 @@ This repository provides the EAF Video Player (JS) application for the [Emacs Ap
 (require 'eaf-js-video-player)
 ```
 
+### Development
+
+Run `npm ci`, `npm run lint`, `npm test` and `npm run build` with Node.js 22 or later.
+EAF loads `dist/index.html` locally. The build bundles the player and its styles
+without fetching assets from a CDN. For development, `npm run serve` serves the
+player on localhost.
+
+The player uses the maintained Video.js 8 line for its classic controls,
+playback rates and media API. Video.js 10 moved playback to separate packages
+and removed this interface from the `video.js` package.
+
 ### The keybinding of EAF JS Video Player.
 
 | Key   | Event   |
